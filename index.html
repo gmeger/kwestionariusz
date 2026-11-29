@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kwestionariusz przesiewowy – spektrum autyzmu (dorośli)</title>
+<style>
+  :root {
+    --bg: #f3f5f4; --card: #ffffff; --ink: #1c2a2d; --muted: #5d6b6e;
+    --line: #dfe5e3; --accent: #1f6f6b; --accent-soft: #e3f0ee; --warn: #a8481f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .bar { position: sticky; top: 0; z-index: 5; background: var(--card);
+    border-bottom: 1px solid var(--line); padding: 10px 20px; }
+  .bar-in { max-width: 780px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
+  .track { flex: 1; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .fill { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  .count { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  main { max-width: 780px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; line-height: 1.25; }
+  h1 { font-size: 30px; margin: 0 0 12px; }
+  h2 { font-size: 22px; margin: 48px 0 6px; }
+  .lead { color: var(--muted); margin: 0 0 16px; }
+  .note { background: var(--accent-soft); border-left: 3px solid var(--accent);
+    padding: 14px 16px; border-radius: 4px; margin: 20px 0; font-size: 15px; }
+  .note ul { margin: 6px 0 0; padding-left: 20px; }
+  .q { background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+    padding: 16px 18px; margin: 12px 0; min-width: 0; }
+  .q.missing { border-color: var(--warn); }
+  .q legend { float: left; width: 100%; padding: 0; margin-bottom: 12px; font-weight: 500; }
+  .q legend .n { color: var(--muted); font-weight: 400; margin-right: 6px; font-variant-numeric: tabular-nums; }
+  .opts { clear: both; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .opts label { position: relative; display: block; cursor: pointer; }
+  .opts input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .opts span { display: flex; align-items: center; justify-content: center; text-align: center;
+    min-height: 48px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px;
+    font-size: 14px; line-height: 1.25; background: #fafbfb; }
+  .opts label:hover span { border-color: var(--accent); }
+  .opts input:checked + span { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .opts input:focus-visible + span { outline: 3px solid #f0b429; outline-offset: 2px; }
+  .field { margin: 14px 0; }
+  .field label { display: block; font-weight: 500; margin-bottom: 6px; }
+  .field .hint { font-weight: 400; color: var(--muted); font-size: 14px; }
+  input[type=text], input[type=number], select, textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px;
+    font: inherit; color: inherit; background: var(--card); }
+  textarea { min-height: 96px; resize: vertical; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
+    outline: 3px solid #f0b429; outline-offset: 2px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .actions { margin-top: 40px; padding: 22px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+  .actions p { margin: 0 0 14px; }
+  button { font: inherit; font-weight: 600; padding: 12px 20px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--accent); color: #fff; margin: 0 8px 8px 0; }
+  button.ghost { background: transparent; color: var(--accent); }
+  button.quiet { background: transparent; color: var(--muted); border-color: var(--line); font-weight: 400; }
+  #status { margin: 8px 0 0; font-size: 15px; min-height: 1.5em; }
+  #status.warn { color: var(--warn); }
+  footer { margin-top: 36px; font-size: 13px; color: var(--muted); }
+  @media (max-width: 640px) {
+    .opts { grid-template-columns: 1fr 1fr; }
+    .row { grid-template-columns: 1fr; }
+    h1 { font-size: 25px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-in">
+    <div class="track" role="progressbar" aria-label="Postęp wypełniania" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="track"><div class="fill" id="fill"></div></div>
+    <div class="count" id="count">0 / 0</div>
+  </div>
+</div>
+
+<main>
+  <h1>Kwestionariusz przesiewowy w kierunku spektrum autyzmu</h1>
+  <p class="lead">Wersja dla osób dorosłych. Wypełnienie zajmuje około 15–20 minut.</p>
+
+  <div class="note">
+    <strong>Zanim zaczniesz</strong>
+    <ul>
+      <li>To badanie przesiewowe, a nie diagnoza. Wynik pokazuje nasilenie cech i pomaga zdecydować o dalszych krokach.</li>
+      <li>Nie ma dobrych ani złych odpowiedzi. Odpowiadaj tak, jak jest naprawdę, a nie tak, jak „powinno być”.</li>
+      <li>Kieruj się pierwszym odruchem i myśl o tym, jak funkcjonujesz przez większość życia, a nie tylko ostatnio.</li>
+      <li>Odpowiedzi zapisują się wyłącznie w tej przeglądarce. Nic nie jest nigdzie wysyłane.</li>
+      <li>Na końcu kliknij „Eksportuj odpowiedzi” i przekaż pobrany plik JSON.</li>
+    </ul>
+  </div>
+
+  <h2>Informacje podstawowe</h2>
+  <div class="row">
+    <div class="field">
+      <label for="m_id">Pseudonim lub inicjały <span class="hint">(opcjonalnie)</span></label>
+      <input type="text" id="m_id" data-meta="identyfikator" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="m_wiek">Wiek</label>
+      <input type="number" id="m_wiek" data-meta="wiek" min="16" max="110" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label for="m_plec">Płeć</label>
+      <select id="m_plec" data-meta="plec">
+        <option value="">— wybierz —</option>
+        <option>kobieta</option>
+        <option>mężczyzna</option>
+        <option>osoba niebinarna / inna</option>
+        <option>wolę nie podawać</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="sections"></div>
+
+  <h2>Pytania otwarte</h2>
+  <p class="lead">Nieobowiązkowe, ale bardzo pomagają w interpretacji wyniku. Wystarczy kilka zdań.</p>
+  <div class="field">
+    <label for="o1">Co skłoniło Cię do sprawdzenia się pod kątem spektrum autyzmu?</label>
+    <textarea id="o1" data-open="powod_zgloszenia"></textarea>
+  </div>
+  <div class="field">
+    <label for="o2">Czy masz już jakieś diagnozy psychologiczne lub psychiatryczne? <span class="hint">(np. ADHD, depresja, zaburzenia lękowe, OCD)</span></label>
+    <textarea id="o2" data-open="wczesniejsze_diagnozy"></textarea>
+  </div>
+  <div class="field">
+    <label for="o3">Czy ktoś w Twojej rodzinie ma diagnozę spektrum autyzmu lub ADHD albo wyraźne cechy?</label>
+    <textarea id="o3" data-open="rodzina"></textarea>
+  </div>
+  <div class="field">
+    <label for="o4">Co pamiętasz ze swojego dzieciństwa (lub co mówią bliscy) o kontaktach z rówieśnikami, zabawie, mowie i zainteresowaniach?</label>
+    <textarea id="o4" data-open="dziecinstwo_opis"></textarea>
+  </div>
+  <div class="field">
+    <label for="o5">Czy jest coś jeszcze, co chcesz dodać?</label>
+    <textarea id="o5" data-open="uwagi"></textarea>
+  </div>
+
+  <div class="actions">
+    <p><strong>Gotowe?</strong> Pobierz plik z odpowiedziami i przekaż go do omówienia.</p>
+    <button type="button" id="export">Eksportuj odpowiedzi (JSON)</button>
+    <button type="button" class="ghost" id="copy">Skopiuj JSON do schowka</button>
+    <button type="button" class="quiet" id="reset">Wyczyść formularz</button>
+    <p id="status" role="status" aria-live="polite"></p>
+  </div>
+
+  <footer>
+    Część A opiera się na kwestionariuszu AQ (Autism-Spectrum Quotient; Baron-Cohen i in., 2001, Autism Research Centre, University of Cambridge) w roboczym tłumaczeniu na język polski. Części B–E to pytania uzupełniające o charakterze jakościowym. Kwestionariusz nie zastępuje konsultacji ze specjalistą.
+  </footer>
+</main>
+
+<script>
+const SCALE = {
+  4: "Zdecydowanie się zgadzam",
+  3: "Raczej się zgadzam",
+  2: "Raczej się nie zgadzam",
+  1: "Zdecydowanie się nie zgadzam"
+};
+
+const SECTIONS = [
+  { key: "aq", title: "Część A. Jak funkcjonujesz na co dzień",
+    lead: "Zaznacz, na ile zgadzasz się z każdym stwierdzeniem.",
+    items: [
+      "Wolę robić różne rzeczy z innymi niż w pojedynkę.",
+      "Wolę robić rzeczy ciągle w ten sam sposób.",
+      "Kiedy próbuję coś sobie wyobrazić, bardzo łatwo przychodzi mi stworzenie obrazu w myślach.",
+      "Często tak mocno pochłania mnie jedna rzecz, że tracę z oczu wszystko inne.",
+      "Często zauważam ciche dźwięki, których inni nie słyszą.",
+      "Zwykle zwracam uwagę na numery rejestracyjne samochodów lub podobne ciągi informacji.",
+      "Inni często mówią mi, że to, co powiedziałem/-am, było niegrzeczne, chociaż moim zdaniem było uprzejme.",
+      "Kiedy czytam opowiadanie, z łatwością wyobrażam sobie, jak mogą wyglądać bohaterowie.",
+      "Fascynują mnie daty.",
+      "W grupie osób z łatwością śledzę kilka różnych rozmów naraz.",
+      "Sytuacje towarzyskie są dla mnie łatwe.",
+      "Zwykle zauważam szczegóły, których inni nie dostrzegają.",
+      "Wolał(a)bym pójść do biblioteki niż na imprezę.",
+      "Wymyślanie historii przychodzi mi łatwo.",
+      "Bardziej ciągnie mnie do ludzi niż do rzeczy.",
+      "Mam zwykle bardzo silne zainteresowania i denerwuję się, kiedy nie mogę się nimi zajmować.",
+      "Lubię towarzyskie pogawędki.",
+      "Kiedy mówię, innym nie zawsze łatwo jest dojść do słowa.",
+      "Fascynują mnie liczby.",
+      "Kiedy czytam opowiadanie, trudno mi odgadnąć intencje bohaterów.",
+      "Niespecjalnie lubię czytać beletrystykę.",
+      "Trudno mi nawiązywać nowe przyjaźnie.",
+      "Cały czas dostrzegam wzory i prawidłowości w różnych rzeczach.",
+      "Wolał(a)bym pójść do teatru niż do muzeum.",
+      "Nie denerwuje mnie, kiedy mój codzienny porządek dnia zostaje zakłócony.",
+      "Często łapię się na tym, że nie wiem, jak podtrzymać rozmowę.",
+      "Łatwo przychodzi mi „czytanie między wierszami”, kiedy ktoś do mnie mówi.",
+      "Zwykle skupiam się bardziej na całości obrazu niż na drobnych szczegółach.",
+      "Nie jestem zbyt dobry/-a w zapamiętywaniu numerów telefonów.",
+      "Zwykle nie zauważam drobnych zmian w sytuacji lub w czyimś wyglądzie.",
+      "Potrafię rozpoznać, że ktoś, kto mnie słucha, zaczyna się nudzić.",
+      "Łatwo przychodzi mi robienie kilku rzeczy jednocześnie.",
+      "Kiedy rozmawiam przez telefon, nie mam pewności, kiedy jest moja kolej, żeby mówić.",
+      "Lubię robić rzeczy spontanicznie.",
+      "Często jestem ostatnią osobą, która rozumie puentę żartu.",
+      "Łatwo mi odgadnąć, co ktoś myśli lub czuje, tylko patrząc na jego twarz.",
+      "Kiedy coś mi przerwie, potrafię bardzo szybko wrócić do tego, co robiłem/-am.",
+      "Jestem dobry/-a w towarzyskich pogawędkach.",
+      "Ludzie często mówią mi, że w kółko mówię o tym samym.",
+      "W dzieciństwie lubiłem/-am bawić się z innymi dziećmi w zabawy „na niby”.",
+      "Lubię zbierać informacje o kategoriach rzeczy (np. typach samochodów, gatunkach ptaków, rodzajach pociągów, roślin itp.).",
+      "Trudno mi wyobrazić sobie, jak by to było być kimś innym.",
+      "Lubię starannie planować wszystko, w czym biorę udział.",
+      "Lubię spotkania towarzyskie.",
+      "Trudno mi odgadnąć intencje innych ludzi.",
+      "Nowe sytuacje wywołują u mnie niepokój.",
+      "Lubię poznawać nowych ludzi.",
+      "Jestem dobrym dyplomatą / dobrą dyplomatką.",
+      "Nie jestem zbyt dobry/-a w zapamiętywaniu dat urodzin innych osób.",
+      "Bardzo łatwo przychodzi mi zabawa z dziećmi w udawanie."
+    ] },
+  { key: "sensoryka", prefix: "B", title: "Część B. Zmysły i regulacja",
+    items: [
+      "Jaskrawe światło, hałas, zapachy lub niektóre faktury (np. metki, tkaniny, konsystencje jedzenia) bywają dla mnie trudne do zniesienia.",
+      "Po dniu pełnym bodźców lub kontaktów z ludźmi potrzebuję dłuższego czasu w samotności, żeby dojść do siebie.",
+      "Wykonuję powtarzalne ruchy (np. kołysanie się, stukanie, bawienie się przedmiotem), które pomagają mi się uspokoić lub skupić.",
+      "Zdarza mi się długo nie zauważać sygnałów z ciała, takich jak głód, pragnienie, ból czy zmęczenie."
+    ] },
+  { key: "maskowanie", prefix: "C", title: "Część C. Dopasowywanie się do innych",
+    items: [
+      "W kontaktach z ludźmi świadomie kontroluję mimikę, kontakt wzrokowy lub gesty, żeby wypaść „normalnie”.",
+      "Przed rozmową przygotowuję sobie w głowie gotowe zdania lub scenariusze.",
+      "Zachowań społecznych uczę się, obserwując i naśladując innych ludzi.",
+      "Mam poczucie, że wśród ludzi gram rolę, a po spotkaniach jestem wyczerpany/-a."
+    ] },
+  { key: "dziecinstwo", prefix: "D", title: "Część D. Dzieciństwo",
+    lead: "Pomyśl o okresie mniej więcej do 12. roku życia. Jeśli nie pamiętasz, wybierz odpowiedź najbliższą temu, co wiesz od bliskich.",
+    items: [
+      "W dzieciństwie wolałem/-am bawić się sam/-a niż z rówieśnikami.",
+      "Jako dziecko miałem/-am trudności z nawiązywaniem lub utrzymywaniem przyjaźni.",
+      "Jako dziecko miałem/-am nietypowo intensywne zainteresowania, którym poświęcałem/-am większość czasu.",
+      "W dzieciństwie bardzo źle znosiłem/-am zmiany planów, nowe miejsca lub niespodzianki.",
+      "Dorośli lub rówieśnicy uważali mnie za dziecko „inne”, „dziwne” albo „zbyt poważne”."
+    ] },
+  { key: "funkcjonowanie", prefix: "E", title: "Część E. Wpływ na życie",
+    items: [
+      "Trudności opisane w tym kwestionariuszu wyraźnie utrudniają mi pracę lub naukę.",
+      "Trudności opisane w tym kwestionariuszu wyraźnie utrudniają mi relacje z bliskimi lub znajomymi.",
+      "Zdarzają mi się stany silnego przeciążenia, w których wybucham albo całkowicie się wyłączam i wycofuję."
+    ] }
+];
+
+const KEY = "kwestionariusz-asd-v1";
+let state = { start: new Date().toISOString(), answers: {}, meta: {}, open: {} };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.answers) state = s; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const ids = [];
+let html = "";
+for (const sec of SECTIONS) {
+  html += `<h2>${esc(sec.title)}</h2>` + (sec.lead ? `<p class="lead">${esc(sec.lead)}</p>` : "");
+  sec.items.forEach((text, i) => {
+    const label = sec.prefix ? sec.prefix + (i + 1) : String(i + 1);
+    const id = sec.key + "." + label;
+    ids.push(id);
+    html += `<fieldset class="q" id="q-${id}"><legend><span class="n">${label}.</span>${esc(text)}</legend><div class="opts">` +
+      [4, 3, 2, 1].map(v =>
+        `<label><input type="radio" name="${id}" value="${v}"${state.answers[id] == v ? " checked" : ""}><span>${SCALE[v]}</span></label>`
+      ).join("") + `</div></fieldset>`;
+  });
+}
+document.getElementById("sections").innerHTML = html;
+
+const status = document.getElementById("status");
+function say(msg, warn) { status.textContent = msg; status.className = warn ? "warn" : ""; }
+
+function progress() {
+  const done = ids.filter(id => state.answers[id]).length;
+  const pct = Math.round(done / ids.length * 100);
+  document.getElementById("fill").style.width = pct + "%";
+  document.getElementById("track").setAttribute("aria-valuenow", pct);
+  document.getElementById("count").textContent = done + " / " + ids.length;
+}
+
+document.querySelectorAll("[data-meta]").forEach(el => {
+  el.value = state.meta[el.dataset.meta] || "";
+  el.addEventListener("input", () => { state.meta[el.dataset.meta] = el.value; save(); });
+});
+document.querySelectorAll("[data-open]").forEach(el => {
+  el.value = state.open[el.dataset.open] || "";
+  el.addEventListener("input", () => { state.open[el.dataset.open] = el.value; save(); });
+});
+document.getElementById("sections").addEventListener("change", e => {
+  if (e.target.type !== "radio") return;
+  state.answers[e.target.name] = Number(e.target.value);
+  e.target.closest(".q").classList.remove("missing");
+  save(); progress();
+});
+
+function missing() {
+  const miss = ids.filter(id => !state.answers[id]);
+  document.querySelectorAll(".q").forEach(q => q.classList.remove("missing"));
+  miss.forEach(id => document.getElementById("q-" + id).classList.add("missing"));
+  return miss;
+}
+
+function build() {
+  const out = {
+    narzedzie: "Kwestionariusz przesiewowy ASD dla dorosłych (AQ-50 + pytania uzupełniające)",
+    wersja: 1,
+    data_rozpoczecia: state.start,
+    data_eksportu: new Date().toISOString(),
+    skala: SCALE,
+    metryczka: {
+      identyfikator: (state.meta.identyfikator || "").trim() || null,
+      wiek: state.meta.wiek ? Number(state.meta.wiek) : null,
+      plec: state.meta.plec || null
+    },
+    odpowiedzi: {},
+    pytania_otwarte: {},
+    brakujace: ids.filter(id => !state.answers[id])
+  };
+  for (const sec of SECTIONS) out.odpowiedzi[sec.key] = {};
+  for (const id of ids) {
+    const [sec, label] = id.split(".");
+    out.odpowiedzi[sec][label] = state.answers[id] || null;
+  }
+  document.querySelectorAll("[data-open]").forEach(el => {
+    out.pytania_otwarte[el.dataset.open] = (state.open[el.dataset.open] || "").trim() || null;
+  });
+  return JSON.stringify(out, null, 2);
+}
+
+function checkComplete() {
+  const miss = missing();
+  if (!miss.length) return true;
+  document.getElementById("q-" + miss[0]).scrollIntoView({ behavior: "smooth", block: "center" });
+  const go = confirm("Brakuje odpowiedzi na " + miss.length + " pytań (zaznaczone na czerwono).\n\nNiepełny kwestionariusz utrudnia obliczenie wyniku. Wyeksportować mimo to?");
+  if (!go) say("Uzupełnij zaznaczone pytania: brakuje " + miss.length + ".", true);
+  return go;
+}
+
+document.getElementById("export").addEventListener("click", () => {
+  if (!checkComplete()) return;
+  const name = "odpowiedzi-asd-" + new Date().toISOString().slice(0, 10) + ".json";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([build()], { type: "application/json" }));
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  say("Pobrano plik " + name + ". Przekaż go do omówienia.");
+});
+
+document.getElementById("copy").addEventListener("click", async () => {
+  if (!checkComplete()) return;
+  try { await navigator.clipboard.writeText(build()); say("Skopiowano JSON do schowka."); }
+  catch (e) { say("Nie udało się skopiować. Użyj eksportu do pliku.", true); }
+});
+
+document.getElementById("reset").addEventListener("click", () => {
+  if (!confirm("Usunąć wszystkie odpowiedzi? Tej operacji nie można cofnąć.")) return;
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  location.reload();
+});
+
+progress();
+</script>
+</body>
+</html>
